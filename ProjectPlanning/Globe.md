@@ -16,44 +16,43 @@ https://www.youtube.com/watch?v=eJEpeUH1EMg
 classDiagram
 %%Making the actual physical globe
     class GeodesicPolyhedron{  %%Temporary object used to make a sphere shape. A geodesic polyhedron is a triangular approximation of a sphere
-        +Vector3[] vertices
-        +int[] triangles
+        +List<Vector3> vertices
+        +List<Vector3> triangles
         +float radius
+        +GeodesicPolyhedron(float newRadius)
     }
     class MapTile{ 
-        +Mesh mesh      %%Might be better to move this to Map
+        +list<MapTile> neighbors
+        +List<Vector3> corners
+        +Vector3 center
         +bool pentagon
-        +MapTile[] neighbors
-        +float latitude
-        +floatlongitude
-        +vector3 centerPosition 
-        +SetNeighbors(MapTile[] newNeighbors) void
+        +float Latitude         %%properties
+        +float Longitude
+        -Map map
+        +MapTile(Vector3 bool isPentagon, Map)
     }
-    class Map{
+    class Map::MonoBehaviour{
+        +Mesh planetMesh
         +MapTile[] tiles
-        +MapTile northPole %%Might be useful in the future
-        +MapTile southPole
-        +int radius
+        +float radius
+        +int numTiles
     }
     class IcosahedronGenerator{
-        -GeodesicPolyhedron Icosahedron
-        +Generate(int radius) GeodesicPolyhedron
+        +Generate(float radius)$ GeodesicPolyhedron
     }
     class IcosahedronSubdivider{
-        +Subdivide(GeodesicPolyhedron icosphere, int numDivisions, int radiux) GeodesicPolyhedron
-        -Normalize(Vector3 vertices, int[] triangle) void
+        +Subdivide(GeodesicPolyhedron globe, int numSubdivides)$ GeodesicPolyhedron
+        +GetMidpointIndex(int a, int b, List<Vector3> newVertices, Dictionary<(int,int),int> hashTable, float radius) int*
     }
     class TileConsolidator{%%Combines triangles into pentagon/hexagon meshes for tiles
-        -MapTile[] tiles
-        +Consolidate(GeodesicPolyhedron geodesicPolyhedron) Map
+        +Consolidate(GeodesicPolyhedron geodesicPolyhedron, Map newMap)$
+        
     }
-    class MapGenerator{
-        -GeodesicPolyhedron tempGlobe
-        -IcosahedronGenerator initialGenerator
-        -IcosahedronSubdivider subdivider
+    class MapGenerator::MonoBehaviour{
+        +Map map
         -TileConsolidator consolidator
-        -int subdivisions   %%affects how many tiles there are
-        -int radius         %%affects physical size of the map
+        -int subdivides         %%affects how many tiles there are
+        -float radius           %%affects physical size of the map
         +GenerateMap() Map
     }
 

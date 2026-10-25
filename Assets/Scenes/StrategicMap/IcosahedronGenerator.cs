@@ -1,10 +1,11 @@
 using System;
 using System.CodeDom.Compiler;
+using System.Collections.Generic;
 using JetBrains.Annotations;
 using Unity.Mathematics;
 using UnityEngine;
 
-class IcosahedronGenerator : MonoBehaviour
+class IcosahedronGenerator
 {
     public static GeodesicPolyhedron Generate(float radius)
     {
@@ -15,8 +16,8 @@ class IcosahedronGenerator : MonoBehaviour
         tempVertice=new Vector3(0, radius, 0);
         icosahedron.vertices.Add(tempVertice);
 
+        float phi=math.degrees(math.atan(2f));//phi=angle from the y-axis(elevation angle)
         //Upper middle row of 5 vertices
-        float phi=60;//phi=angle from the y-axis(elevation angle)
         tempVertice.y=radius*math.cos(math.radians(phi));//technically we also multiply by sin(90), but that's equal to 1 so we don't need to
         for(int theta = 0; theta < 360; theta+=72)//theta=angle around the y-axis
         {
@@ -27,7 +28,6 @@ class IcosahedronGenerator : MonoBehaviour
         }
 
         //Lower middle row of vertices
-        phi=60;//phi=angle from the y-axis(elevation angle)
         tempVertice.y=-1*radius*math.cos(math.radians(phi));
         for(int theta = 36; theta < 396; theta+=72)//theta=angle along the y-axis
         {
@@ -40,6 +40,8 @@ class IcosahedronGenerator : MonoBehaviour
         //Bottom most vertice
         tempVertice=new Vector3(0, radius*-1, 0);
         icosahedron.vertices.Add(tempVertice);
+
+
 
         //Top faces
         for(int i = 0; i < 4; i++)
