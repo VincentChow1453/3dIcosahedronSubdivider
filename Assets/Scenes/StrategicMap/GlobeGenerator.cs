@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-class MapGenerator : MonoBehaviour
+class GlobeGenerator : MonoBehaviour
 {
     GeodesicPolyhedron tempGlobe;
     [SerializeField] int subdivides;

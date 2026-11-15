@@ -26,17 +26,24 @@ classDiagram
         +List<Vector3> corners
         +Vector3 center
         +bool pentagon
-        +float Latitude         %%properties
-        +float Longitude
+        +float Latitude         %%property that calculate latitude every time its called
+        +float Longitude        %%property that calculate longitude every time its called
         -Map map
         +MapTile(Vector3 bool isPentagon, Map)
     }
     class Map::MonoBehaviour{
         +Mesh planetMesh
         +MapTile[] tiles
+        +List<List<MapTile>> Regions    %% Ideally, once map generation is finished, an individual region will be a contiguous
+                                        %% set of tiles all sharing a biome.
         +float radius
         +int numTiles
+        +GenerateMap() void             %%stub
+        -GenerateBiomes() void          %%stub
+        -const int numBiomes
+        -const int numRegions
     }
+    %% Everything below here is just to create the physical tiles of the map.
     class IcosahedronGenerator{
         +Generate(float radius)$ GeodesicPolyhedron
     }
@@ -46,11 +53,9 @@ classDiagram
     }
     class TileConsolidator{%%Combines triangles into pentagon/hexagon meshes for tiles
         +Consolidate(GeodesicPolyhedron geodesicPolyhedron, Map newMap)$
-        
     }
-    class MapGenerator::MonoBehaviour{
+    class GlobeGenerator::MonoBehaviour{
         +Map map
-        -TileConsolidator consolidator
         -int subdivides         %%affects how many tiles there are
         -float radius           %%affects physical size of the map
         +GenerateMap() Map

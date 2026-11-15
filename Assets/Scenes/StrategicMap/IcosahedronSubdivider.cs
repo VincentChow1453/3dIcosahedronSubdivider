@@ -5,7 +5,7 @@ class IcosahedronSubdivider
 {
     public static GeodesicPolyhedron Subdivide(GeodesicPolyhedron globe, int numSubdivides)
     {
-        Dictionary<(int, int), int> midpointHashTable=new Dictionary<(int, int), int>();
+        Dictionary<(int, int), int> midpointHashTable=new Dictionary<(int, int), int>();//The hashtable takes two vertex indices as a key and stores/returns the index of the vertex in between them.
         if(globe.triangles.Count%3!=0) throw new ArgumentException("globe", "The globe's triangles vector's size isn't divisible by 3");
         if(numSubdivides==0) return globe;
         List<Vector3> newVertices=new List<Vector3>(globe.vertices);

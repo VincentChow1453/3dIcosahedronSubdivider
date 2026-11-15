@@ -408,8 +408,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e93b0c9d01f07fe4bbded75b1261bd3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
-  subdivides: 4
-  radius: 10
+  subdivides: 1
+  radius: 1
   tile_material: {fileID: 0}
   pentagon_material: {fileID: 0}
 --- !u!64 &1575908343
