@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System;
-class IcosahedronSubdivider
+class GeodesicSubdivider
 {
     public static GeodesicPolyhedron Subdivide(GeodesicPolyhedron globe, int numSubdivides)
     {

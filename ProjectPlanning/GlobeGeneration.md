@@ -12,15 +12,18 @@ flowchart TD
 
 ## Entity / Component Structure
 https://www.youtube.com/watch?v=eJEpeUH1EMg
+%%These classes all relate to generating the actual physical globe, not about the tiles within the globe.
 ```mermaid
 classDiagram
-%%Making the actual physical globe
-    class GeodesicPolyhedron{  %%Temporary object used to make a sphere shape. A geodesic polyhedron is a triangular approximation of a sphere
+    %% Temporary object used to make a sphere shape. A geodesic polyhedron is a triangular approximation of a sphere and is a necessary step for this method of tile-based sphere generation.
+    class GeodesicPolyhedron{  
         +List<Vector3> vertices
         +List<Vector3> triangles
         +float radius
         +GeodesicPolyhedron(float newRadius)
     }
+
+    %% The tiles that make up the final globe that is used in the game
     class MapTile{ 
         +list<MapTile> neighbors
         +List<Vector3> corners
@@ -31,6 +34,8 @@ classDiagram
         -Map map
         +MapTile(Vector3 bool isPentagon, Map)
     }
+
+    %% Manages the final globe that is used in the game
     class Map::MonoBehaviour{
         +Mesh planetMesh
         +MapTile[] tiles
@@ -43,17 +48,21 @@ classDiagram
         -const int numBiomes
         -const int numRegions
     }
-    %% Everything below here is just to create the physical tiles of the map.
+
+    %% Generates the Geodesic Polyhedron above. The polyhedron created is a 20 sided dice.
     class IcosahedronGenerator{
         +Generate(float radius)$ GeodesicPolyhedron
     }
-    class IcosahedronSubdivider{
+    %% Recursively divides each triangle in the Geodesic Polyhedron into 4 smaller ones. 
+    class GeodesicSubdivider{
         +Subdivide(GeodesicPolyhedron globe, int numSubdivides)$ GeodesicPolyhedron
         +GetMidpointIndex(int a, int b, List<Vector3> newVertices, Dictionary<(int,int),int> hashTable, float radius) int*
     }
-    class TileConsolidator{%%Combines triangles into pentagon/hexagon meshes for tiles
+    %% Creates an empty Map object. For every vertex in the GeodesicPolyhedron, 5/6 new triangles are created centered on it.These triangles are consolidated into a MapTile and also used to populate the Map's mesh.
+    class TileConsolidator{
         +Consolidate(GeodesicPolyhedron geodesicPolyhedron, Map newMap)$
     }
+    %%GlobeGenerator sequentially calls IcosahedronGenerator,  GeodesicSubdivider, and TileConsolidator, to create the actual globe GameObject and the attached Map object.
     class GlobeGenerator::MonoBehaviour{
         +Map map
         -int subdivides         %%affects how many tiles there are

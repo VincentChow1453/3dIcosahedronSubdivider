@@ -16,7 +16,7 @@ class GlobeGenerator : MonoBehaviour
     void Start()
     {
         tempGlobe=IcosahedronGenerator.Generate(radius);
-        tempGlobe=IcosahedronSubdivider.Subdivide(tempGlobe, subdivides); 
+        tempGlobe=GeodesicSubdivider.Subdivide(tempGlobe, subdivides); 
         map=gameObject.GetComponent<Map>();
         TileConsolidator.Consolidate(tempGlobe, map);
         Mesh mesh=map.planetMesh;
