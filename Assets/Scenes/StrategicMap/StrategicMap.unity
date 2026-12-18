@@ -431,8 +431,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e93b0c9d01f07fe4bbded75b1261bd3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapGenerator
-  subdivides: 1
+  subdivides: 6
   radius: 1
+  relaxIterations: 20
+  relaxStrength: 0.3
   tile_material: {fileID: 2100000, guid: 48d4d687e8c57ba4a9ae6bd3c2860ef8, type: 2}
   pentagon_material: {fileID: 2100000, guid: 48d4d687e8c57ba4a9ae6bd3c2860ef8, type: 2}
 --- !u!64 &1575908343
@@ -534,5 +536,5 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 519420032}
-  - {fileID: 1575908340}
   - {fileID: 1133718323}
+  - {fileID: 1575908340}
