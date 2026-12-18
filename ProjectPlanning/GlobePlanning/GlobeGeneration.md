@@ -40,8 +40,7 @@ classDiagram
     class Map::MonoBehaviour{
         +Mesh planetMesh
         +MapTile[] tiles
-        +List<List<MapTile>> Regions    %% Ideally, once map generation is finished, an individual region will be a contiguous
-                                        %% set of tiles all sharing a biome.
+        +List<Region> Regions    %% Ideally, once map generation is finished, an individual region will be a contiguous set of tiles all sharing a biome.
         +float radius
         +int numTiles
         +GenerateMap() void             %%stub
@@ -61,14 +60,20 @@ classDiagram
     }
     %% Creates an empty Map object. For every vertex in the GeodesicPolyhedron, 5/6 new triangles are created centered on it.These triangles are consolidated into a MapTile and also used to populate the Map's mesh.
     class TileConsolidator{
-        +Consolidate(GeodesicPolyhedron geodesicPolyhedron, Map newMap)$
+        +Consolidate(GeodesicPolyhedron, Map)$ void
     }
-    %%GlobeGenerator sequentially calls IcosahedronGenerator,  GeodesicSubdivider, and TileConsolidator, to create the actual globe GameObject and the attached Map object.
+    %%GlobeGenerator sequentially calls IcosahedronGenerator,  GeodesicSubdivider, and TileConsolidator, to create the actual globe GameObject and the attached Map object. 
     class GlobeGenerator::MonoBehaviour{
         +Map map
         -int subdivides         %%affects how many tiles there are
         -float radius           %%affects physical size of the map
         +GenerateMap() Map
+    }
+
+    %%BorderDrawer is called whenever you want the borders between tiles to be redrawn. int mapMode is sent in to decide which borders between which tiles need to be drawn.
+    class BorderDrawer{
+        +DrawBorders(Map, enum mapMode)$ void
+        -IsBorder(Maptile a, Maptile b, enum mapMode)$ bool
     }
 
 

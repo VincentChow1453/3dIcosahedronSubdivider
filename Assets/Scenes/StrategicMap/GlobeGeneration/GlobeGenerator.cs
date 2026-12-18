@@ -24,6 +24,9 @@ class GlobeGenerator : MonoBehaviour
         meshfilter.mesh=mesh;
         MeshCollider meshCollider =GetComponent<MeshCollider>();
         meshCollider.sharedMesh=mesh;
+        //BorderDrawer.TestPrintMapTileOrdering(map);
+        BorderDrawer.DrawBorders(map, MapMode.Default);
+        Debug.Log(map.planetMesh.uv2.Length);
         
         //Generate(subdivides);
     }

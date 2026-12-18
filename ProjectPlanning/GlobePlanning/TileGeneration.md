@@ -10,7 +10,6 @@ flowchart TD
         +RegionBiome() Biome                    
         +Settlement settlementSlot            
         +List<Feature> features     
-        +ShadeToBorder() void                
     }
     class Region{  
         +List<MapTile> MapTiles
