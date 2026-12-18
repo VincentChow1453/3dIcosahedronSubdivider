@@ -26,16 +26,19 @@ Storms:
     
 ## Architecture
 
-%%Currently, this is only planned out so far as to allow me to texture the map
 ```mermaid
 flowchart TD
-    %% Also contains members defined in GlobeGeneration.md
+%%All getters will probably be implemented as properties.
+%% Some of the below classes might also contain members only detailed in other planning documents
+
+    class Map{
+        +List<Region> regions
+    }
     class MapTile{
         +Region parentRegion
-        +Biome RegionBiome                %% Property to access the region's biome.
+        +RegionBiome() Biome           
         +Settlement settlementSlot            
         +List<Feature> features     
-        +ShadeToBorder() void               %% To draw borders, I think I'm going to utilize the shader.
     }
     class Region{  
         +List<MapTile> MapTiles
@@ -44,18 +47,15 @@ flowchart TD
     }
     class Feature{
         <<abstract>>
-        +Name()* String                %% Each subclass should have its own name.
+        +Name()* String                %% Each subclass has its own name. 
         -MapTile parentTile            %% 
 
     }
     class Biome{
         <<abstract>>
         +Name()* String                 %% Each subclass has its own name
-        +map Map                        %% Necessary
-        +mesh Mesh                      %% The mash of the map 
-        +int submeshIndex               %% Each biome has its own submesh within Mesh, so they can have unique appearances.
-        
-        %%I don't quite know how materials/mesh textures work yet, but I imagine I'll have to include members for that too.
+        +map Map                        
+
     }
 
 ```

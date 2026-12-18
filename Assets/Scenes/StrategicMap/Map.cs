@@ -11,6 +11,7 @@ public class Map : MonoBehaviour
     //public List<int> triangles;
     public int numTiles;
     public float radius;
+    public List<Region> regions;//source: StrategicMap.md
     private const int numBiomes=2;
     private const int numRegions=2;
     void Start()

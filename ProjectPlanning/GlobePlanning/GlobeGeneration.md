@@ -15,6 +15,7 @@ https://www.youtube.com/watch?v=eJEpeUH1EMg
 %%These classes all relate to generating the actual physical globe, not about the tiles within the globe.
 ```mermaid
 classDiagram
+%% Some of the below classes might also contain members only detailed in other planning documents
     %% Temporary object used to make a sphere shape. A geodesic polyhedron is a triangular approximation of a sphere and is a necessary step for this method of tile-based sphere generation.
     class GeodesicPolyhedron{  
         +List<Vector3> vertices
