@@ -31,30 +31,30 @@ flowchart TD
 %%All getters will probably be implemented as properties.
 %% Some of the below classes might also contain members only detailed in other planning documents
 
-    class Map{
+    class Globe{
         +List<Region> regions
     }
-    class MapTile{
+    class GlobeTile{
         +Region parentRegion
         +RegionBiome() Biome           
         +Settlement settlementSlot            
         +List<Feature> features     
     }
     class Region{  
-        +List<MapTile> MapTiles
+        +List<GlobeTile> GlobeTiles
         +Biome regionBiome
         +String name                 
     }
     class Feature{
         <<abstract>>
         +Name()* String                %% Each subclass has its own name. 
-        -MapTile parentTile            %% 
+        -GlobeTile parentTile            %% 
 
     }
     class Biome{
         <<abstract>>
         +Name()* String                 %% Each subclass has its own name
-        +map Map                        
+        +globe Globe                        
 
     }
 

@@ -25,25 +25,25 @@ classDiagram
     }
 
     %% The tiles that make up the final globe that is used in the game
-    class MapTile{ 
-        +list<MapTile> neighbors
+    class GlobeTile{ 
+        +list<GlobeTile> neighbors
         +List<Vector3> corners
         +Vector3 center
         +bool pentagon
         +float Latitude         %%property that calculate latitude every time its called
         +float Longitude        %%property that calculate longitude every time its called
-        -Map map
-        +MapTile(Vector3 bool isPentagon, Map)
+        -Globe globe
+        +GlobeTile(Vector3 bool isPentagon, Globe)
     }
 
     %% Manages the final globe that is used in the game
-    class Map::MonoBehaviour{
-        +Mesh planetMesh
-        +MapTile[] tiles
+    class Globe::MonoBehaviour{
+        +Mesh GlobeMesh
+        +GlobeTile[] tiles
         +List<Region> Regions    %% Ideally, once map generation is finished, an individual region will be a contiguous set of tiles all sharing a biome.
         +float radius
         +int numTiles
-        +GenerateMap() void             %%stub
+        +GenerateGlobe() void             %%stub
         -GenerateBiomes() void          %%stub
         -const int numBiomes
         -const int numRegions
@@ -58,22 +58,35 @@ classDiagram
         +Subdivide(GeodesicPolyhedron globe, int numSubdivides)$ GeodesicPolyhedron
         +GetMidpointIndex(int a, int b, List<Vector3> newVertices, Dictionary<(int,int),int> hashTable, float radius) int*
     }
-    %% Creates an empty Map object. For every vertex in the GeodesicPolyhedron, 5/6 new triangles are created centered on it.These triangles are consolidated into a MapTile and also used to populate the Map's mesh.
+    %% Creates an empty Globe object. For every vertex in the GeodesicPolyhedron, 5/6 new triangles are created centered on it.These triangles are consolidated into a GlobeTile and also used to populate the Globe's mesh.
     class TileConsolidator{
-        +Consolidate(GeodesicPolyhedron, Map)$ void
+        +Consolidate(GeodesicPolyhedron, Globe)$ void
     }
-    %%GlobeGenerator sequentially calls IcosahedronGenerator,  GeodesicSubdivider, and TileConsolidator, to create the actual globe GameObject and the attached Map object. 
-    class GlobeGenerator::MonoBehaviour{
-        +Map map
-        -int subdivides         %%affects how many tiles there are
-        -float radius           %%affects physical size of the map
-        +GenerateMap() Map
-    }
-
     %%BorderDrawer is called whenever you want the borders between tiles to be redrawn. int mapMode is sent in to decide which borders between which tiles need to be drawn.
     class BorderDrawer{
-        +DrawBorders(Map, enum mapMode)$ void
-        -IsBorder(Maptile a, Maptile b, enum mapMode)$ bool
+        +DrawBorders(Globe, enum mapMode)$ void
+        -IsBorder(GlobeTile a, GlobeTile b, enum mapMode)$ bool
+    }
+    %%GlobeManager uses all of the other classes defined here to generate the map. It also manages things like the mesh materials, regions, and biomes. 
+    class GlobeManager::MonoBehaviour{
+        +Globe globe
+        -int subdivides         %%affects how many tiles there are
+        -float radius           %%affects physical size of the map
+        +GenerateGlobe() Globe
+        +ApplyRegionsToMesh()   %%Creates a submesh for every biome, and then applies that submesh to every region based off their biome.
+        +RegenerateGlobe() %% Deletes the current Globe and Calles GenerateGlobe()
+    }
+
+    %%Globe Settings Menu is used to control a UI interface and decide what settings are used to generate the Globe.
+    class GlobeSettingsMenu::MonoBehaviour{
+        
+        +SetSubdivides(int num)%%Everything except for this will be a stub for a long time.
+        +RerollPlanet() %% Calls REgenerateGlobe().
+        
+        +SetSeed(int seed) 
+        +GoToBiomeSettings()
+        +SetWaterLevels(int level)
+
     }
 
 

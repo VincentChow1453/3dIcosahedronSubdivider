@@ -2,5 +2,5 @@
 public abstract class Feature
 {
     public abstract string Name { get; }//source: StrategicMap.md, TileGeneration.md. Each subclass has its own name.
-    private MapTile parentTile;//source: StrategicMap.md, TileGeneration.md
+    private GlobeTile parentTile;//source: StrategicMap.md, TileGeneration.md
 }
