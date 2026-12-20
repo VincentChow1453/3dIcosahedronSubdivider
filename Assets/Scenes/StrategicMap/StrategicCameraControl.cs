@@ -27,6 +27,11 @@ public class StrategicCameraControl : MonoBehaviour
     float pitch;
     float distance;
     float targetDistance;
+    bool dragging; //true only while a left-click that started off the subdivides slider is held
+
+    [Header("UI")]
+    [Tooltip("Clicks that start on this slider don't rotate the globe, and scrolling over it doesn't zoom.")]
+    [SerializeField] RectTransform subdividesSlider;
 
     float MinDistance => GlobeManager.radius * minDistanceMultiplier;
     float MaxDistance => GlobeManager.radius * maxDistanceMultiplier;
@@ -51,7 +56,7 @@ public class StrategicCameraControl : MonoBehaviour
 
         // Zoom: step is proportional to height above the surface, so it feels the same at every distance.
         float scroll = mouse.scroll.ReadValue().y;
-        if (scroll != 0f)
+        if (scroll != 0f && !IsPointerOverSubdividesSlider(mouse))
         {
             float height = targetDistance - GlobeManager.radius;
             targetDistance -= Mathf.Sign(scroll) * height * zoomStep;
@@ -60,7 +65,11 @@ public class StrategicCameraControl : MonoBehaviour
         distance = Mathf.Lerp(distance, targetDistance, 1f - Mathf.Exp(-zoomSmoothing * Time.deltaTime));
 
         // Rotate: drag moves the globe with the mouse, slower when zoomed in.
-        if (mouse.leftButton.isPressed)
+        // Whether a drag counts is decided when the click starts, so dragging the slider never rotates the globe,
+        // but a drag that started on the globe keeps going even if the mouse passes over the slider.
+        if (mouse.leftButton.wasPressedThisFrame) dragging = !IsPointerOverSubdividesSlider(mouse);
+        if (!mouse.leftButton.isPressed) dragging = false;
+        if (dragging)
         {
             Vector2 delta = mouse.delta.ReadValue();
             float zoomFactor = (distance - GlobeManager.radius) / (MaxDistance - GlobeManager.radius);
@@ -71,6 +80,14 @@ public class StrategicCameraControl : MonoBehaviour
         }
 
         ApplyTransform();
+    }
+
+    //The menu's canvas is Screen Space - Overlay, so no camera is passed to the rectangle check.
+    bool IsPointerOverSubdividesSlider(Mouse mouse)
+    {
+        return subdividesSlider != null
+            && subdividesSlider.gameObject.activeInHierarchy
+            && RectTransformUtility.RectangleContainsScreenPoint(subdividesSlider, mouse.position.ReadValue());
     }
 
     void ApplyTransform()
