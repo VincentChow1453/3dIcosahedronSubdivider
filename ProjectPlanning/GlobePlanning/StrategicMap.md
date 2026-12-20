@@ -27,9 +27,6 @@ Storms:
 ## Architecture
 
 ```mermaid
-flowchart TD
-%%All getters will probably be implemented as properties.
-%% Some of the below classes might also contain members only detailed in other planning documents
 
     class Globe{
         +List<Region> regions
@@ -58,40 +55,4 @@ flowchart TD
 
     }
 
-```
-
-## Entity / Component Structure
-
-```mermaid
-classDiagram
-
-```
-
-## Data Models
-
-```mermaid
-erDiagram
-
-```
-
-## Interactions
-
-```mermaid
-sequenceDiagram
-
-```
-
-## States
-
-```mermaid
-stateDiagram-v2
-
-```
-
-## Roadmap
-
-```mermaid
-gantt
-    dateFormat  YYYY-MM-DD
-    title       Project Roadmap
 ```
