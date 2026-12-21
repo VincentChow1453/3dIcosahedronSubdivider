@@ -7,7 +7,7 @@ class GlobeManager : MonoBehaviour
 {
     Globe globe;
     public Globe Globe=>globe;
-    public static int subdivides=6;                    //set by GlobeSettingsMenu.SetSubdivides, which keeps it in 0-6
+    public static int subdivides=2;                    //set by GlobeSettingsMenu.SetSubdivides, which keeps it in 0-6
     public static float radius=10f;
     [SerializeField] int relaxIterations=20;            //makes tile shapes more regular; 0 disables relaxation
     [SerializeField, Range(0f, 0.5f)] float relaxStrength=0.3f;

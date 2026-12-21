@@ -17,7 +17,7 @@ public class StrategicCameraControl : MonoBehaviour
     [Tooltip("Closest the camera gets, as a multiple of the globe radius (1 = on the surface).")]
     public float minDistanceMultiplier = 1.2f;
     [Tooltip("Furthest the camera gets, as a multiple of the globe radius.")]
-    public float maxDistanceMultiplier = 4f;
+    public float maxDistanceMultiplier = 5f;
     [Tooltip("Fraction of the current height above the surface moved per scroll notch.")]
     public float zoomStep = 0.1f;
     [Tooltip("Higher = snappier zoom.")]
