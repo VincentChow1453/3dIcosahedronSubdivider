@@ -14,8 +14,9 @@ using UnityEngine;
 //toward the pentagons.
 class GeodesicRelaxer
 {
-    //iterations: how many passes to run. The number needed grows about 4x per subdivide: 0.0125 * 4^subdivides / strength
-    //gets ~95% of the possible reduction in hex area variance (about 43 passes at 5 subdivides and 171 at 6, at strength 0.3).
+    //iterations: how many passes to run. The number needed grows about 4x per subdivide: 0.0125 * 4^subdivides / strength gets
+    //  ~95% of the possible reduction in hex area variance (about 43 passes at 5 subdivides and 171 at 6, at strength 0.3).
+    //  For subdivisions of 4-6, this results in ~65% total variance reduction.
     //strength: how much of the spring force is applied per pass. 0.3 is stable, but 0.45 overshoots and makes tiles far less even.
     public static GeodesicPolyhedron Relax(GeodesicPolyhedron globe, int iterations, float strength = 0.3f)
     {
