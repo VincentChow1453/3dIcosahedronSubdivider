@@ -7,13 +7,16 @@ using UnityEngine;
 //vertices together, edges that are too short push them apart. After each pass, vertices are pushed back onto the sphere.
 //Only vertex positions change: indices and triangles stay the same, so the 12 pentagons are still vertices 0-11.
 //
-//Measured at 5 subdivides: hex shape irregularity (max/min corner distance) goes from 1.20 worst / 1.12 mean
-//to 1.14 / 1.08, while hex size spread stays about the same (1.30 -> 1.37). Plain neighbor-averaging was tried
-//and rejected: it made size spread much worse (1.30 -> 1.8+) by pulling tiles in toward the pentagons.
+//Measured at 5 subdivides, 20 iterations, strength 0.3: hex shape irregularity (max/min corner distance) goes from
+//1.20 worst / 1.12 mean to 1.14 / 1.08, and hex area variance drops by about 60%. The largest/smallest hex area ratio
+//gets slightly worse (1.30 -> 1.37), because a few outliers get more extreme even as most hexes become more alike.
+//Plain neighbor-averaging was tried and rejected: it made that ratio much worse (1.30 -> 1.8+) by pulling tiles in
+//toward the pentagons.
 class GeodesicRelaxer
 {
-    //iterations: how many passes to run. Most of the improvement happens in the first ~20.
-    //strength: how much of the spring force is applied per pass. Too high (above ~0.5) can overshoot and jitter.
+    //iterations: how many passes to run. The number needed grows about 4x per subdivide: 0.0125 * 4^subdivides / strength
+    //gets ~95% of the possible reduction in hex area variance (about 43 passes at 5 subdivides and 171 at 6, at strength 0.3).
+    //strength: how much of the spring force is applied per pass. 0.3 is stable, but 0.45 overshoots and makes tiles far less even.
     public static GeodesicPolyhedron Relax(GeodesicPolyhedron globe, int iterations, float strength = 0.3f)
     {
         if(iterations <= 0) return globe;

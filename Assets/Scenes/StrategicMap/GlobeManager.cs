@@ -9,8 +9,7 @@ class GlobeManager : MonoBehaviour
     public Globe Globe=>globe;
     public static int subdivides=2;                    //set by GlobeSettingsMenu.SetSubdivides, which keeps it in 0-6
     public static float radius=10f;
-    [SerializeField] int relaxIterations=20;            //makes tile shapes more regular; 0 disables relaxation
-    [SerializeField, Range(0f, 0.5f)] float relaxStrength=0.3f;
+    [SerializeField, Range(0f, 0.5f)] float relaxStrength=0.3f;//makes tiles more regular; 0 disables relaxation
 
     [SerializeField] Material hexagon_material;
     [SerializeField] Material pentagon_material;
@@ -37,6 +36,8 @@ class GlobeManager : MonoBehaviour
         GeodesicPolyhedron tempPolyhedron;
         tempPolyhedron=IcosahedronGenerator.Generate(radius);
         tempPolyhedron=GeodesicSubdivider.Subdivide(tempPolyhedron, subdivides);
+        //Each subdivide needs about 4x as many passes. 0.0125 was fitted to reach ~95% of the possible reduction in hex area variance.
+        int relaxIterations=relaxStrength>0f ? Mathf.CeilToInt(0.0125f*Mathf.Pow(4, subdivides)/relaxStrength) : 0;
         tempPolyhedron=GeodesicRelaxer.Relax(tempPolyhedron, relaxIterations, relaxStrength);
         globe=gameObject.GetComponent<Globe>();
         TileConsolidator.Consolidate(tempPolyhedron, globe);
