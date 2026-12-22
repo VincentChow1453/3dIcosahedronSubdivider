@@ -49,131 +49,67 @@ class GlobeManager : MonoBehaviour
         MeshCollider meshCollider =GetComponent<MeshCollider>();
         meshCollider.sharedMesh=mesh;
         BorderDrawer.DrawBorders(globe, (int)MapMode.Biomes);        
+    } 
+    public void SetMapMode(int mapMode, int numSubmeshes = 10)
+    {
+        if (mapMode == (int)MapMode.Biomes)
+        {
+            numSubmeshes = System.Enum.GetValues(typeof(BiomesID)).Length;
+        }
+        Mesh globeMesh=globe.GlobeMesh;
+        List<int>[] newTriangles=new List<int>[numSubmeshes];
+        for(int i = 0; i < numSubmeshes; i++)
+        {
+            newTriangles[i]=new List<int>();
+        }
+        globeMesh.subMeshCount=numSubmeshes;
+        for(int i = 0; i < globe.numTiles; i++)
+        {
+            GlobeTile currTile=globe.tiles[i]; 
+            int submeshIndex=GetSubmeshIndex(currTile,numSubmeshes,mapMode);
+            for(int k = 0; k < 3 * currTile.corners.Count; k++)//
+            {
+                newTriangles[submeshIndex].Add(currTile.firstVertexIndex+k);//
+            }  
+        }
+        for(int i = 0; i < numSubmeshes; i++)
+        {
+            globeMesh.SetTriangles(newTriangles[i],i);
+        }
+        globeMesh.RecalculateBounds();
+        globe.gameObject.GetComponent<MeshRenderer>().materials=GetMapmodeMaterials(mapMode, numSubmeshes);
     }
-    public void SetMapMode(int mapMode, int numBands=10)
+    private int GetSubmeshIndex(GlobeTile currTile, int numSubmeshes, int mapMode)
+    {
+        if(mapMode == (int)MapMode.Biomes)
+        {
+            return (int)currTile.BiomeID;
+        }
+        if (mapMode == (int)MapMode.Latitudes)
+        {
+            return Mathf.Clamp((int)((currTile.Latitude+90)/180f*numSubmeshes),0, numSubmeshes-1);
+        }
+        if (mapMode == (int)MapMode.Longitudes)
+        {
+            return Mathf.Clamp((int)((currTile.Longitude+180)/360f*numSubmeshes),0,numSubmeshes-1);
+        }
+        throw new Exception("GetSubmeshIndex was called with an invalid mapMode.");
+    } 
+    private Material[] GetMapmodeMaterials(int mapMode, int numSubmeshes)
     {
         if(mapMode==(int)MapMode.Biomes)
         {
-            ApplyBiomesToMesh();
+            return tileMaterials;
         }
-        else if(mapMode==(int)MapMode.Latitudes)
+        if(mapMode==(int)MapMode.Latitudes || mapMode==(int)MapMode.Longitudes)
         {
-            ApplyLatitudesToMesh(numBands);
-        }
-        else if(mapMode==(int)MapMode.Longitudes)
-        {
-            ApplyLongitudesToMesh(numBands);//currently hardcoded to 10 longitude divisions.
-        }
-        else
-        {
-            throw new Exception("GlobeManager.SetMapMode was called with an invalid mapMode.");
-        }
-    }
-    private void ApplyBiomesToMesh()//currently a stub that creates submeshes just for pentagon and hexagon tiles
-    {
-        int numBiomes=System.Enum.GetValues(typeof(BiomesID)).Length;
-        Mesh globeMesh=globe.GlobeMesh;
-        List<int>[] newTriangles=new List<int>[numBiomes];
-        for(int i = 0; i < numBiomes; i++)
-        {
-            newTriangles[i]=new List<int>();
-        }
-        globeMesh.subMeshCount=numBiomes;
-        for(int i = 0; i < globe.numTiles; i++)
-        {
-            GlobeTile currTile=globe.tiles[i];
-            for(int j = 0; j < numBiomes; j++)
+            Material[] materials=new Material[numSubmeshes];
+            for(int i = 0; i < numSubmeshes; i++)
             {
-                if((int)currTile.BiomeID==j)
-                {
-                    for(int k = 0; k < 3 * currTile.corners.Count; k++)//
-                    {
-                        newTriangles[j].Add(currTile.firstVertexIndex+k);//
-                    }
-                    break;
-                }
+                materials[i]=tileMaterials[i%2];//currently just alternating between the two materials, just to demonstrate the latitude/longitude differences. Eventually, each latitude/longitude will have its own material.
             }
+            return materials;
         }
-        for(int i = 0; i < numBiomes; i++)
-        {
-            globeMesh.SetTriangles(newTriangles[i],i);
-        }
-        globeMesh.RecalculateNormals();
-        globeMesh.RecalculateBounds();
-        globe.gameObject.GetComponent<MeshRenderer>().materials=tileMaterials;
-    }
-    private void ApplyLatitudesToMesh(int numDivisions=10)
-    {
-        Mesh globeMesh=globe.GlobeMesh;
-        List<int>[] newTriangles=new List<int>[numDivisions];
-        for(int i = 0; i < numDivisions; i++)
-        {
-            newTriangles[i]=new List<int>();
-        }
-        globeMesh.subMeshCount=numDivisions;
-        for(int i = 0; i < globe.numTiles; i++)
-        {
-            GlobeTile currTile=globe.tiles[i];
-            for(int j = 0; j < numDivisions; j++)
-            {
-                if(currTile.Latitude <= -90f+(j+1)*180f/numDivisions)
-                {
-                    for(int k = 0; k < 3 * currTile.corners.Count; k++)//
-                    {
-                        newTriangles[j].Add(currTile.firstVertexIndex+k);//
-                    }
-                    break;
-                }
-            }
-        }
-        for(int i = 0; i < numDivisions; i++)
-        {
-            globeMesh.SetTriangles(newTriangles[i],i);
-        }
-        globeMesh.RecalculateNormals();
-        globeMesh.RecalculateBounds();
-        Material[] latitudeMaterials=new Material[numDivisions];
-        for(int i = 0; i < numDivisions; i++)
-        {
-            latitudeMaterials[i]=tileMaterials[i%2];//currently just alternating between the two materials, just to demonstrate the latitude differences. Eventually, each latitude will have its own material.
-        }
-        globe.gameObject.GetComponent<MeshRenderer>().materials=latitudeMaterials.ToArray();
-    }
-    private void ApplyLongitudesToMesh(int numDivisions=10)
-    {
-        Mesh globeMesh=globe.GlobeMesh;
-        List<int>[] newTriangles=new List<int>[numDivisions];
-        for(int i = 0; i < numDivisions; i++)
-        {
-            newTriangles[i]=new List<int>();
-        }
-        globeMesh.subMeshCount=numDivisions;
-        for(int i = 0; i < globe.numTiles; i++)
-        {
-            GlobeTile currTile=globe.tiles[i];
-            for(int j = 0; j < numDivisions; j++)
-            {
-                if(currTile.Longitude <= -180f+(j+1)*360f/numDivisions)
-                {
-                    for(int k = 0; k < 3 * currTile.corners.Count; k++)//
-                    {
-                        newTriangles[j].Add(currTile.firstVertexIndex+k);//
-                    }
-                    break;
-                }
-            }
-        }
-        for(int i = 0; i < numDivisions; i++)
-        {
-            globeMesh.SetTriangles(newTriangles[i],i);
-        }
-        globeMesh.RecalculateNormals();
-        globeMesh.RecalculateBounds();
-        Material[] latitudeMaterials=new Material[numDivisions];
-        for(int i = 0; i < numDivisions; i++)
-        {
-            latitudeMaterials[i]=tileMaterials[i%2];//currently just alternating between the two materials, just to demonstrate the longitude differences. Eventually, each latitude will have its own material.
-        }
-        globe.gameObject.GetComponent<MeshRenderer>().materials=latitudeMaterials;
+        throw new Exception("GetMapmodeMaterials was called with an invalid mapMode.");
     }
 }
