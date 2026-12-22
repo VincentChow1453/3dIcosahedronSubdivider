@@ -3,13 +3,14 @@ using UnityEngine;
 
 class TileConsolidator
 {
-    //Creates a globe tile for every vertex. Every vertex becomes the central point for the globeTile, and the centerpoints of the triangles surrounding a globeTile
-    //become the globeTile's corners. Store these globeTiles in newGlobe, then, call CreateGlobeMesh to create a mesh for the globe
+    //Creates a globe tile for every vertex. Every vertex becomes the central point for the corresponding globeTile, and the centerpoints of the triangles 
+    //surrounding a globeTile become the globeTile's corners. Store these globeTiles in newGlobe, then, call CreateGlobeMesh to create a mesh for the globe
     public static void Consolidate(GeodesicPolyhedron tempPolyhedron, Globe newGlobe)
     {
         newGlobe.radius=tempPolyhedron.radius;
 
-        //Create the GlobeTiles. Their indices correspond to the index of their center vertex in tempPolyhedron's vertices list.
+        //Create a GlobeTile for every vertex in the polyhedron. The first 12 are pentagons, the rest are hexagons.
+        //Every vertex becomes the center of its GlobeTile.
         newGlobe.numTiles=tempPolyhedron.vertices.Count;
         newGlobe.tiles=new GlobeTile[newGlobe.numTiles];
         for(int i=0; i<12; i++) {//pentagons
@@ -19,9 +20,12 @@ class TileConsolidator
             newGlobe.tiles[i]=new GlobeTile(tempPolyhedron.vertices[i],false, newGlobe);
         }
 
-        //Go to every triangle. For each triangle, go to each vertex. For each vertex, get the corresponding GlobeTile
-        //Then, make all of the globe tiles neighbors if they aren't already. Then, add the triangle's
-        //centerpoint to each tile's corners list.
+        //Creates the vertices of every tile, and sets the neighbors of every tile by:
+        //Going to every triangle. For each triangle, its vertices are the centers of a GlobeTile.
+        //  The triangle's vertices are stored as indices within the triangle. These indices are the same as the indices for the corresponding GlobeTiles.
+        //Get the GlobeTile for each of the triangle's vertices, and if they aren't already neighbors, make them neighbors. 
+        //Find the centerpoint of the triangle. This centerpoint will become a corner of each of the three GlobeTiles that share this triangle. Each GlobeTile will have 5-6 corners.
+        //These corners will make up the vertices of the new mesh.
         for(int i=0; i < tempPolyhedron.triangles.Count; i+=3)
         {
             GlobeTile tile1=newGlobe.tiles[tempPolyhedron.triangles[i]];

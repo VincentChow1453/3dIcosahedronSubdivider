@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -13,15 +14,16 @@ class GlobeManager : MonoBehaviour
 
     [SerializeField] Material hexagon_material;
     [SerializeField] Material pentagon_material;
-    public enum Biomes{Pentagon, Hexagon}//For now, only pentagons and hexes get different materials. Eventually each unique biome will have an enum.
+    public enum BiomesID{Pentagon, Hexagon}//For now, only pentagons and hexes get different materials. Eventually each unique biome will have an enum.
     //private List<Biome> allBiomes; //Will be used once biomes are properly implemented
+    public enum MapMode{Biomes, Latitudes, Longitudes}//For now, the MapModes are just for demoing purposes.
     private Material[] tileMaterials;
 
     void Start()
     {
-        tileMaterials=new Material[System.Enum.GetValues(typeof(Biomes)).Length];//sets tileMaterials to be of a size equal to the number of Biomes.
-        tileMaterials[(int)Biomes.Pentagon]=pentagon_material;
-        tileMaterials[(int)Biomes.Hexagon]=hexagon_material;
+        tileMaterials=new Material[System.Enum.GetValues(typeof(BiomesID)).Length];//sets tileMaterials to be of a size equal to the number of BiomesID values.
+        tileMaterials[(int)BiomesID.Pentagon]=pentagon_material;
+        tileMaterials[(int)BiomesID.Hexagon]=hexagon_material;
         RegenerateGlobe();
     }
     //Builds the globe from the current settings (subdivides, radius, etc.), replacing the old one if there is one.
@@ -29,7 +31,7 @@ class GlobeManager : MonoBehaviour
     {
         if(globe!=null && globe.GlobeMesh!=null) Destroy(globe.GlobeMesh);//the old mesh isn't cleaned up automatically
         GenerateGlobe();
-        ApplyRegionsToMesh(RegionGenerator.GenerateRegions());
+        SetMapMode((int)MapMode.Longitudes);
     }
     public void GenerateGlobe()
     {
@@ -46,18 +48,132 @@ class GlobeManager : MonoBehaviour
         meshfilter.mesh=mesh;
         MeshCollider meshCollider =GetComponent<MeshCollider>();
         meshCollider.sharedMesh=mesh;
-        BorderDrawer.DrawBorders(globe, MapMode.Default);        
+        BorderDrawer.DrawBorders(globe, (int)MapMode.Biomes);        
     }
-    public void ApplyRegionsToMesh(List<Region> regions)//currently a stub that creates submeshes just for pentagon and hexagon tiles
+    public void SetMapMode(int mapMode)
     {
+        if(mapMode==(int)MapMode.Biomes)
+        {
+            ApplyBiomesToMesh();
+        }
+        else if(mapMode==(int)MapMode.Latitudes)
+        {
+            ApplyLatitudesToMesh(10);//currently hardcoded to 10 latitude divisions.
+        }
+        else if(mapMode==(int)MapMode.Longitudes)
+        {
+            ApplyLongitudesToMesh(10);//currently hardcoded to 10 longitude divisions.
+        }
+        else
+        {
+            throw new Exception("GlobeManager.SetMapMode was called with an invalid mapMode.");
+        }
+    }
+    private void ApplyBiomesToMesh()//currently a stub that creates submeshes just for pentagon and hexagon tiles
+    {
+        int numBiomes=System.Enum.GetValues(typeof(BiomesID)).Length;
         Mesh globeMesh=globe.GlobeMesh;
-        int[] oldTriangles=globeMesh.triangles;  
-        globeMesh.subMeshCount=2;
-        const int pentagonIndexCount=12*5*3;        
-        globeMesh.SetTriangles(oldTriangles[0..pentagonIndexCount],0);
-        globeMesh.SetTriangles(oldTriangles[pentagonIndexCount..],1);
+        List<int>[] newTriangles=new List<int>[numBiomes];
+        for(int i = 0; i < numBiomes; i++)
+        {
+            newTriangles[i]=new List<int>();
+        }
+        globeMesh.subMeshCount=numBiomes;
+        for(int i = 0; i < globe.numTiles; i++)
+        {
+            GlobeTile currTile=globe.tiles[i];
+            for(int j = 0; j < numBiomes; j++)
+            {
+                if((int)currTile.BiomeID==j)
+                {
+                    for(int k = 0; k < 3 * currTile.corners.Count; k++)//
+                    {
+                        newTriangles[j].Add(currTile.firstVertexIndex+k);//
+                    }
+                    break;
+                }
+            }
+        }
+        for(int i = 0; i < numBiomes; i++)
+        {
+            globeMesh.SetTriangles(newTriangles[i],i);
+        }
         globeMesh.RecalculateNormals();
         globeMesh.RecalculateBounds();
         globe.gameObject.GetComponent<MeshRenderer>().materials=tileMaterials;
+    }
+    private void ApplyLatitudesToMesh(int numDivisions)
+    {
+        Mesh globeMesh=globe.GlobeMesh;
+        List<int>[] newTriangles=new List<int>[numDivisions];
+        for(int i = 0; i < numDivisions; i++)
+        {
+            newTriangles[i]=new List<int>();
+        }
+        globeMesh.subMeshCount=numDivisions;
+        for(int i = 0; i < globe.numTiles; i++)
+        {
+            GlobeTile currTile=globe.tiles[i];
+            for(int j = 0; j < numDivisions; j++)
+            {
+                if(currTile.Latitude <= -90f+(j+1)*180f/numDivisions)
+                {
+                    for(int k = 0; k < 3 * currTile.corners.Count; k++)//
+                    {
+                        newTriangles[j].Add(currTile.firstVertexIndex+k);//
+                    }
+                    break;
+                }
+            }
+        }
+        for(int i = 0; i < numDivisions; i++)
+        {
+            globeMesh.SetTriangles(newTriangles[i],i);
+        }
+        globeMesh.RecalculateNormals();
+        globeMesh.RecalculateBounds();
+        Material[] latitudeMaterials=new Material[numDivisions];
+        for(int i = 0; i < numDivisions; i++)
+        {
+            latitudeMaterials[i]=tileMaterials[i%2];//currently just alternating between the two materials, just to demonstrate the latitude differences. Eventually, each latitude will have its own material.
+        }
+        globe.gameObject.GetComponent<MeshRenderer>().materials=latitudeMaterials.ToArray();
+    }
+    private void ApplyLongitudesToMesh(int numDivisions)
+    {
+        Mesh globeMesh=globe.GlobeMesh;
+        List<int>[] newTriangles=new List<int>[numDivisions];
+        for(int i = 0; i < numDivisions; i++)
+        {
+            newTriangles[i]=new List<int>();
+        }
+        globeMesh.subMeshCount=numDivisions;
+        for(int i = 0; i < globe.numTiles; i++)
+        {
+            GlobeTile currTile=globe.tiles[i];
+            for(int j = 0; j < numDivisions; j++)
+            {
+                if(currTile.Longitude <= -180f+(j+1)*360f/numDivisions)
+                {
+                    for(int k = 0; k < 3 * currTile.corners.Count; k++)//
+                    {
+                        newTriangles[j].Add(currTile.firstVertexIndex+k);//
+                    }
+                    break;
+                }
+            }
+        }
+        for(int i = 0; i < numDivisions; i++)
+        {
+            globeMesh.SetTriangles(newTriangles[i],i);
+        }
+        globeMesh.RecalculateNormals();
+        globeMesh.RecalculateBounds();
+        Material[] latitudeMaterials=new Material[numDivisions];
+        for(int i = 0; i < numDivisions; i++)
+        {
+            latitudeMaterials[i]=tileMaterials[i%2];//currently just alternating between the two materials, just to demonstrate the longitude differences. Eventually, each latitude will have its own material.
+        }
+        globe.gameObject.GetComponent<MeshRenderer>().materials=latitudeMaterials;
     }
 }
