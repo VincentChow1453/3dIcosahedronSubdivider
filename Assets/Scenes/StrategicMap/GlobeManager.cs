@@ -24,14 +24,14 @@ class GlobeManager : MonoBehaviour
         tileMaterials=new Material[System.Enum.GetValues(typeof(BiomesID)).Length];//sets tileMaterials to be of a size equal to the number of BiomesID values.
         tileMaterials[(int)BiomesID.Pentagon]=pentagon_material;
         tileMaterials[(int)BiomesID.Hexagon]=hexagon_material;
-        RegenerateGlobe();
+        RegenerateGlobe(0);
     }
     //Builds the globe from the current settings (subdivides, radius, etc.), replacing the old one if there is one.
-    public void RegenerateGlobe()
+    public void RegenerateGlobe(int mapMode, int numBands=10)
     {
         if(globe!=null && globe.GlobeMesh!=null) Destroy(globe.GlobeMesh);//the old mesh isn't cleaned up automatically
         GenerateGlobe();
-        SetMapMode((int)MapMode.Longitudes);
+        SetMapMode(mapMode, numBands);
     }
     public void GenerateGlobe()
     {
@@ -50,7 +50,7 @@ class GlobeManager : MonoBehaviour
         meshCollider.sharedMesh=mesh;
         BorderDrawer.DrawBorders(globe, (int)MapMode.Biomes);        
     }
-    public void SetMapMode(int mapMode)
+    public void SetMapMode(int mapMode, int numBands=10)
     {
         if(mapMode==(int)MapMode.Biomes)
         {
@@ -58,11 +58,11 @@ class GlobeManager : MonoBehaviour
         }
         else if(mapMode==(int)MapMode.Latitudes)
         {
-            ApplyLatitudesToMesh(10);//currently hardcoded to 10 latitude divisions.
+            ApplyLatitudesToMesh(numBands);
         }
         else if(mapMode==(int)MapMode.Longitudes)
         {
-            ApplyLongitudesToMesh(10);//currently hardcoded to 10 longitude divisions.
+            ApplyLongitudesToMesh(numBands);//currently hardcoded to 10 longitude divisions.
         }
         else
         {
@@ -102,7 +102,7 @@ class GlobeManager : MonoBehaviour
         globeMesh.RecalculateBounds();
         globe.gameObject.GetComponent<MeshRenderer>().materials=tileMaterials;
     }
-    private void ApplyLatitudesToMesh(int numDivisions)
+    private void ApplyLatitudesToMesh(int numDivisions=10)
     {
         Mesh globeMesh=globe.GlobeMesh;
         List<int>[] newTriangles=new List<int>[numDivisions];
@@ -139,7 +139,7 @@ class GlobeManager : MonoBehaviour
         }
         globe.gameObject.GetComponent<MeshRenderer>().materials=latitudeMaterials.ToArray();
     }
-    private void ApplyLongitudesToMesh(int numDivisions)
+    private void ApplyLongitudesToMesh(int numDivisions=10)
     {
         Mesh globeMesh=globe.GlobeMesh;
         List<int>[] newTriangles=new List<int>[numDivisions];
