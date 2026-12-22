@@ -1,14 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Unity.Mathematics;
-using UnityEngine;
-public enum MapMode
-{
-    Default//Every edge is made a border
-}
+using UnityEngine; 
 public static class BorderDrawer
 {
-    public static void DrawBorders(Globe currGlobe,MapMode mode){
+    public static void DrawBorders(Globe currGlobe, int mode){
         int numTiles=currGlobe.tiles.Length;
         Vector2[] newUv2 = new Vector2[currGlobe.GlobeMesh.vertexCount];
         for(int i=0; i < numTiles; i++)
@@ -36,12 +32,12 @@ public static class BorderDrawer
         }
         currGlobe.GlobeMesh.uv2=newUv2;
     }
-    private static bool IsBorder(GlobeTile a, GlobeTile b, MapMode mode)
+    private static bool IsBorder(GlobeTile a, GlobeTile b, int mode)
     {
         if(!a.neighbors.Contains(b)){
             throw new Exception("BorderDrawer: IsBorder was called on two tiles which are not neighbors.");
         }
-        if (mode == MapMode.Default)
+        if (mode ==(int) GlobeManager.BorderMode.Default)
         {
             return true;
         }
