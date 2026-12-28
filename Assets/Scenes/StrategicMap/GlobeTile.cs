@@ -13,7 +13,7 @@ public class GlobeTile
                                 //That means firstVertexIndex will always be able to very easily find the triangles of a GlobeTile in the mesh's triangle list.
     public bool pentagon;
     public List<GlobeTile> neighbors;//After TileConsolidator runs, neighbors[j] is the tile across the edge from corners[j] to corners[j+1]
-    public float Latitude{get=>math.degrees(math.asin(center.y/globe.radius));}       //y=rsin(theta)
+    public float Latitude{get=>math.degrees(math.atan2(center.y, math.sqrt(center.x*center.x+center.z*center.z)));}       //tan(theta)=y/(distance from the y-axis). Doesn't use globe.radius because flattened tile centers sit slightly inside the sphere
     public float Longitude{get=>math.degrees(math.atan2(center.x,center.z));}       //tan(theta)=(z/x)
     public Region parentRegion;//source: StrategicMap.md, TileGeneration.md
     public Biome RegionBiome=>parentRegion?.regionBiome;//source: StrategicMap.md, TileGeneration.md
